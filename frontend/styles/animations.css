@@ -1,0 +1,248 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ShieldZ — Animations & Keyframes
+   Matrix rain, glitch, pulse, scan line, risk gauge
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Pulse Dot (status indicator) ─────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ── Neon Flicker ──────────────────────────────────────────────────────────── */
+@keyframes neon-flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 0 0 7px var(--neon-cyan), 0 0 10px var(--neon-cyan), 0 0 21px var(--neon-cyan);
+    opacity: 1;
+  }
+  20%, 24%, 55% { opacity: 0.7; text-shadow: none; }
+}
+
+/* ── Glitch Effect ─────────────────────────────────────────────────────────── */
+@keyframes glitch-skew {
+  0%   { transform: skew(0deg); }
+  10%  { transform: skew(-1deg); }
+  20%  { transform: skew(0.5deg); }
+  30%  { transform: skew(0deg); }
+  100% { transform: skew(0deg); }
+}
+
+@keyframes glitch-clip-1 {
+  0%   { clip-path: inset(20% 0 60% 0); transform: translate(-4px, 0); }
+  20%  { clip-path: inset(50% 0 30% 0); transform: translate(4px, 0); }
+  40%  { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 0); }
+  60%  { clip-path: inset(70% 0 10% 0); transform: translate(2px, 0); }
+  80%  { clip-path: inset(40% 0 40% 0); transform: translate(-4px, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+}
+
+@keyframes glitch-clip-2 {
+  0%   { clip-path: inset(60% 0 20% 0); transform: translate(4px, 0); color: var(--risk-critical); }
+  25%  { clip-path: inset(30% 0 50% 0); transform: translate(-4px, 0); color: var(--neon-cyan); }
+  50%  { clip-path: inset(80% 0 5% 0);  transform: translate(2px, 0);  color: var(--risk-critical); }
+  75%  { clip-path: inset(15% 0 70% 0); transform: translate(-2px, 0); color: var(--neon-cyan); }
+  100% { clip-path: inset(0 0 100% 0);  transform: translate(0, 0); }
+}
+
+.glitch-text {
+  position: relative;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch-text::before {
+  animation: glitch-clip-1 3s infinite linear alternate-reverse;
+  color: var(--neon-cyan);
+  opacity: 0;
+}
+
+.glitch-text::after {
+  animation: glitch-clip-2 2s infinite linear alternate-reverse;
+  color: var(--risk-critical);
+  opacity: 0;
+}
+
+.glitch-active .glitch-text::before,
+.glitch-active .glitch-text::after { opacity: 1; }
+
+/* ── Scan Line ─────────────────────────────────────────────────────────────── */
+@keyframes scan-line {
+  0%   { top: -2px; opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.scan-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  animation: scan-line 3s linear infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Card Entrance ─────────────────────────────────────────────────────────── */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-animate {
+  animation: card-in var(--duration-slow) var(--ease-out-expo) both;
+}
+
+/* ── Risk Gauge Arc ────────────────────────────────────────────────────────── */
+@keyframes gauge-fill {
+  from { stroke-dashoffset: 251.2; }
+  to   { stroke-dashoffset: var(--target-offset); }
+}
+
+.gauge-arc-fill {
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 251.2;
+  transition: stroke-dashoffset 1.2s var(--ease-out-expo), stroke 0.6s ease;
+}
+
+/* ── Score Count Up ────────────────────────────────────────────────────────── */
+@keyframes score-reveal {
+  from { opacity: 0; transform: scale(0.5); filter: blur(8px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.score-reveal {
+  animation: score-reveal 0.6s var(--ease-spring) 0.4s both;
+}
+
+/* ── Threat Badge Pulse ────────────────────────────────────────────────────── */
+@keyframes threat-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.5); }
+  50%       { box-shadow: 0 0 0 8px rgba(255, 45, 85, 0); }
+}
+
+.threat-pulse {
+  animation: threat-pulse 2s ease-in-out infinite;
+}
+
+/* ── Spinner ───────────────────────────────────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--neon-cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ── Modal In ──────────────────────────────────────────────────────────────── */
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modal-sheet-in {
+  from { opacity: 0; transform: translateY(60px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-backdrop {
+  animation: modal-backdrop-in var(--duration-base) ease both;
+}
+
+.modal-sheet {
+  animation: modal-sheet-in var(--duration-slow) var(--ease-out-expo) 0.1s both;
+}
+
+/* ── Flag Tag Flash ────────────────────────────────────────────────────────── */
+@keyframes flag-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.flag-item {
+  animation: flag-in var(--duration-base) var(--ease-out-expo) both;
+}
+
+/* ── Border Glow Pulse ─────────────────────────────────────────────────────── */
+@keyframes border-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0.3), var(--shadow-card); }
+  50%       { box-shadow: 0 0 20px 4px rgba(0, 245, 255, 0.15), var(--shadow-card); }
+}
+
+.glow-pulse {
+  animation: border-glow-pulse 3s ease-in-out infinite;
+}
+
+/* ── Typing Cursor ─────────────────────────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: '▋';
+  animation: blink 1s step-end infinite;
+  color: var(--neon-cyan);
+  margin-left: 2px;
+}
+
+/* ── Shield Icon Rotate ────────────────────────────────────────────────────── */
+@keyframes shield-idle {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 245, 255, 0.4)); }
+  50%       { filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.8)); }
+}
+
+.shield-icon-animate {
+  animation: shield-idle 3s ease-in-out infinite;
+}
+
+/* ── Loading Dots ──────────────────────────────────────────────────────────── */
+@keyframes dot-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50%       { transform: translateY(-6px); opacity: 1; }
+}
+
+.loading-dots span {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  margin: 0 2px;
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── URL Highlight Pulse ───────────────────────────────────────────────────── */
+@keyframes url-highlight {
+  from { background-color: rgba(255, 45, 85, 0.3); }
+  to   { background-color: rgba(255, 45, 85, 0.1); }
+}
+
+.url-danger {
+  animation: url-highlight 1.5s ease-in-out infinite alternate;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+/* ── Attack-type Banner Entrance ───────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

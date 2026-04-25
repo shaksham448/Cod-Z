@@ -1,0 +1,909 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ShieldZ — Component Styles
+   Cards, inputs, buttons, risk gauge, threat badges, Human Shield modal
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Glass Card ────────────────────────────────────────────────────────────── */
+.glass-card {
+  background: rgba(20, 20, 40, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--s6);
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--duration-base) ease,
+              box-shadow var(--duration-base) ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(0, 245, 255, 0.25);
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.4), transparent);
+  pointer-events: none;
+}
+
+/* ── Input Area ────────────────────────────────────────────────────────────── */
+.message-textarea {
+  width: 100%;
+  background: rgba(10, 10, 20, 0.8);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: #e8eaf6;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  padding: var(--s4) var(--s5);
+  resize: vertical;
+  min-height: 140px;
+  max-height: 340px;
+  transition: border-color var(--duration-base) ease,
+              box-shadow var(--duration-base) ease;
+  outline: none;
+}
+
+.message-textarea::placeholder {
+  color: rgba(232, 234, 246, 0.25);
+  font-style: italic;
+}
+
+.message-textarea:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.1), 0 0 20px rgba(0, 245, 255, 0.08);
+}
+
+/* ── Source Selector ───────────────────────────────────────────────────────── */
+.source-tabs {
+  display: flex;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+
+.source-tab {
+  padding: var(--s2) var(--s4);
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: rgba(232, 234, 246, 0.5);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.source-tab:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.source-tab.active {
+  background: var(--neon-cyan-dim);
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0, 245, 255, 0.2);
+}
+
+/* ── Analyze Button ────────────────────────────────────────────────────────── */
+.btn-analyze {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s4) var(--s6);
+  margin-top: var(--s5);
+  background: linear-gradient(135deg, #00d4e8 0%, #0066ff 50%, #7c3aed 100%);
+  border: none;
+  border-radius: var(--r-md);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease-out-expo);
+  box-shadow: 0 4px 24px rgba(0, 102, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-analyze::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.btn-analyze:hover::before { opacity: 1; }
+.btn-analyze:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0, 102, 255, 0.5);
+}
+
+.btn-analyze:active { transform: translateY(0); }
+
+.btn-analyze:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Risk Gauge ────────────────────────────────────────────────────────────── */
+.risk-gauge-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s7) var(--s4);
+  gap: var(--s4);
+}
+
+.gauge-wrapper {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.gauge-svg {
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.gauge-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 12; }
+.gauge-track { fill: none; stroke: rgba(0, 245, 255, 0.08); stroke-width: 12; stroke-linecap: round; }
+
+.gauge-score-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.gauge-score-number {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--neon-cyan);
+  line-height: 1;
+  transition: color 0.6s ease;
+}
+
+.gauge-score-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: rgba(232, 234, 246, 0.5);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Risk level color mappings */
+.risk-safe     { --risk-color: var(--risk-safe);     color: var(--risk-safe); }
+.risk-low      { --risk-color: var(--risk-low);      color: var(--risk-low); }
+.risk-medium   { --risk-color: var(--risk-medium);   color: var(--risk-medium); }
+.risk-high     { --risk-color: var(--risk-high);     color: var(--risk-high); }
+.risk-critical { --risk-color: var(--risk-critical); color: var(--risk-critical); }
+
+.risk-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s5);
+  border-radius: 100px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  background: rgba(currentColor, 0.08);
+}
+
+/* ── Analysis Result Card ──────────────────────────────────────────────────── */
+.result-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: var(--s6);
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .result-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Info Row ──────────────────────────────────────────────────────────────── */
+.info-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 246, 0.4);
+}
+
+.info-value {
+  font-size: 0.9rem;
+  color: rgba(232, 234, 246, 0.9);
+  line-height: 1.5;
+}
+
+/* ── Red Flag Tags ─────────────────────────────────────────────────────────── */
+.flags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.flag-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  background: rgba(255, 45, 85, 0.1);
+  border: 1px solid rgba(255, 45, 85, 0.3);
+  border-radius: 100px;
+  font-size: 0.72rem;
+  color: #ff6b8a;
+  font-family: var(--font-mono);
+}
+
+.flag-tag::before {
+  content: '⚠';
+  font-size: 0.65rem;
+}
+
+/* ── URL Threat Panel ──────────────────────────────────────────────────────── */
+.url-threat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: rgba(10, 10, 20, 0.5);
+  margin-bottom: var(--s2);
+  transition: border-color var(--duration-fast) ease;
+}
+
+.url-threat-item.malicious {
+  border-color: rgba(255, 45, 85, 0.4);
+  background: rgba(255, 45, 85, 0.05);
+}
+
+.url-threat-item.suspicious {
+  border-color: rgba(255, 215, 0, 0.3);
+  background: rgba(255, 215, 0, 0.04);
+}
+
+.url-status-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  margin-top: 1px;
+}
+
+.url-text {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: rgba(232, 234, 246, 0.7);
+  word-break: break-all;
+  flex: 1;
+}
+
+.url-threat-label {
+  font-size: 0.65rem;
+  color: var(--risk-critical);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.url-source-badge {
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.05);
+  color: rgba(232, 234, 246, 0.4);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+/* ── Educational Reason ────────────────────────────────────────────────────── */
+.educational-box {
+  background: rgba(0, 245, 255, 0.04);
+  border-left: 3px solid var(--neon-cyan);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: var(--s4) var(--s5);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: rgba(232, 234, 246, 0.85);
+}
+
+/* ── Human Shield Modal ────────────────────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 2, 9, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--s4);
+}
+
+@media (min-width: 600px) {
+  .modal-backdrop { align-items: center; }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--r-xl) var(--r-xl) var(--r-md) var(--r-md);
+  box-shadow: 0 0 80px rgba(0, 245, 255, 0.15), var(--shadow-card);
+  position: relative;
+}
+
+@media (min-width: 600px) {
+  .modal-sheet { border-radius: var(--r-xl); }
+}
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding: var(--s6);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s4);
+  z-index: 1;
+}
+
+.modal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: rgba(255, 45, 85, 0.12);
+  border: 1px solid rgba(255, 45, 85, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--risk-critical);
+  margin-bottom: 4px;
+}
+
+.modal-category {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e8eaf6;
+}
+
+.modal-close {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  color: rgba(232, 234, 246, 0.5);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all var(--duration-fast) ease;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  border-color: var(--risk-critical);
+  color: var(--risk-critical);
+}
+
+.modal-body {
+  padding: var(--s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.modal-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  margin-bottom: var(--s2);
+}
+
+.modal-section-text {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: rgba(232, 234, 246, 0.8);
+}
+
+.protection-tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  background: rgba(57, 255, 20, 0.05);
+  border: 1px solid rgba(57, 255, 20, 0.15);
+  border-radius: var(--r-sm);
+  font-size: 0.83rem;
+  color: rgba(232, 234, 246, 0.85);
+}
+
+.tip-number {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--risk-safe);
+  min-width: 20px;
+  padding-top: 1px;
+}
+
+.report-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--s2) var(--s4);
+  border-radius: 100px;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.08);
+  color: var(--neon-purple);
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition: all var(--duration-fast) ease;
+}
+
+.report-link:hover {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: var(--neon-purple);
+}
+
+/* ── Confidence Bar ────────────────────────────────────────────────────────── */
+.confidence-bar-track {
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: var(--s2);
+}
+
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+  transition: width 1s var(--ease-out-expo);
+  width: 0%;
+}
+
+/* ── History Item ──────────────────────────────────────────────────────────── */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: rgba(10, 10, 20, 0.4);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.history-item:hover {
+  border-color: rgba(0, 245, 255, 0.25);
+  background: rgba(0, 245, 255, 0.04);
+}
+
+.history-score-pill {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  min-width: 38px;
+  text-align: center;
+  border: 1px solid currentColor;
+  flex-shrink: 0;
+}
+
+.history-preview {
+  flex: 1;
+  font-size: 0.8rem;
+  color: rgba(232, 234, 246, 0.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-time {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(232, 234, 246, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Empty State ───────────────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: var(--s8) var(--s4);
+  color: rgba(232, 234, 246, 0.25);
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: var(--s4);
+  opacity: 0.5;
+}
+
+/* ── Scam Type Chip ────────────────────────────────────────────────────────── */
+.scam-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s4);
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  color: var(--neon-purple);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+.app-footer {
+  position: relative;
+  z-index: 10;
+  padding: var(--s4) var(--s7);
+  border-top: 1px solid var(--border);
+  background: rgba(2, 2, 9, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+
+.footer-text {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(232, 234, 246, 0.25);
+  letter-spacing: 0.08em;
+}
+
+.footer-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(232, 234, 246, 0.4);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Privacy Guardian — App Connection Cards
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.app-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.app-connect-card {
+  background: rgba(20, 20, 40, 0.6);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: all 0.22s ease;
+  cursor: default;
+}
+
+.app-connect-card:hover {
+  border-color: var(--app-color, var(--neon-cyan));
+  background: rgba(20, 20, 40, 0.85);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--app-color, #00f5ff) 20%, transparent);
+}
+
+.app-connect-card.connected {
+  border-color: var(--app-color, #39ff14);
+  background: color-mix(in srgb, var(--app-color, #39ff14) 6%, rgba(20,20,40,0.8));
+}
+
+.app-card-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.app-card-name {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e8eaf6;
+  text-transform: uppercase;
+}
+
+.app-card-desc {
+  font-size: 0.68rem;
+  color: rgba(232, 234, 246, 0.4);
+  line-height: 1.4;
+}
+
+.app-card-btn {
+  margin-top: 4px;
+  padding: 5px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: rgba(232, 234, 246, 0.5);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  width: 100%;
+}
+
+.app-card-btn:hover {
+  border-color: var(--app-color, var(--neon-cyan));
+  color: var(--app-color, var(--neon-cyan));
+  background: color-mix(in srgb, var(--app-color, #00f5ff) 10%, transparent);
+}
+
+.app-card-btn.connected {
+  border-color: var(--app-color, #39ff14);
+  color: var(--app-color, #39ff14);
+  background: color-mix(in srgb, var(--app-color, #39ff14) 10%, transparent);
+}
+
+/* ── Guardian Alert Feed ──────────────────────────────────────────────────── */
+
+.guardian-alert-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(10, 10, 20, 0.5);
+  margin-bottom: 8px;
+  transition: border-color 0.18s ease;
+  animation: flag-in 0.3s ease both;
+}
+
+.guardian-alert-item:hover {
+  border-color: var(--alert-color, rgba(0,245,255,0.3));
+}
+
+.alert-risk-badge {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  min-width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.alert-body { flex: 1; min-width: 0; }
+
+.alert-type {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #e8eaf6;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.alert-preview {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.alert-hash {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(0, 245, 255, 0.5);
+  letter-spacing: 0.04em;
+}
+
+.alert-src {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(232, 234, 246, 0.3);
+}
+
+.alert-time {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(232, 234, 246, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Contact Risk Registry ────────────────────────────────────────────────── */
+
+.contact-risk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.contact-risk-row:last-child { border-bottom: none; }
+
+.contact-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #00f5ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.contact-risk-pill {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Guardian Status Bar ─────────────────────────────────────────────────── */
+
+.guardian-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(10, 10, 20, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.guardian-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(232, 234, 246, 0.2);
+  flex-shrink: 0;
+  transition: all 0.4s ease;
+}
+
+.guardian-toggle-btn {
+  margin-left: auto;
+  padding: 6px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(232, 234, 246, 0.6);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.guardian-toggle-btn:hover {
+  background: rgba(57, 255, 20, 0.08);
+  border-color: rgba(57, 255, 20, 0.4);
+  color: #39ff14;
+}
+
+/* ── Privacy Hash Pill ───────────────────────────────────────────────────── */
+.privacy-hash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: rgba(0, 245, 255, 0.06);
+  border: 1px solid rgba(0, 245, 255, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(0, 245, 255, 0.6);
+  letter-spacing: 0.05em;
+}
+
+/* ── Guardian Badge (alert count) ────────────────────────────────────────── */
+#guardian-badge-count {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #ff2d55;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0 5px;
+  flex-shrink: 0;
+}
