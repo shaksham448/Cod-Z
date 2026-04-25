@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ShieldZ — AI-powered real-time scam detection for WhatsApp & SMS messages. Powered by Claude 3.5 Sonnet via Antigravity decentralized nodes." />
+  <meta name="theme-color" content="#020209" />
+  <meta property="og:title" content="ShieldZ — Cyber Scam Detector" />
+  <meta property="og:description" content="Real-time AI scam detection for Indian WhatsApp & SMS messages." />
+
+  <title>ShieldZ — AI Scam Detector | HackIndia</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+
+  <!-- Shield SVG favicon inline -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>🛡️</text></svg>" />
+</head>
+
+<body>
+  <!-- Matrix Rain Background -->
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="app-header" role="banner">
+      <div class="header-brand">
+        <svg class="brand-logo shield-icon-animate" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M20 3L5 9v11c0 9.4 6.4 18.2 15 20.4C29.6 38.2 36 29.4 36 20V9L20 3z"
+                fill="rgba(0,245,255,0.08)" stroke="#00f5ff" stroke-width="1.5"/>
+          <path d="M14 20l4 4 8-8" stroke="#00f5ff" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="20" r="6" fill="rgba(0,245,255,0.06)" stroke="rgba(0,245,255,0.3)" stroke-width="1"/>
+        </svg>
+        <div>
+          <div class="brand-name glitch-text" data-text="SHIELDZ">SHIELDZ</div>
+          <div class="brand-tagline">AI Scam Detection Engine</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <!-- Health Indicator -->
+        <div class="header-status" aria-live="polite">
+          <div class="status-dot" id="status-dot" role="status"></div>
+          <span id="status-text">CHECKING...</span>
+        </div>
+
+        <!-- HackIndia badge -->
+        <div class="footer-badge" aria-label="HackIndia 2025 submission">
+          <span>⚡</span>
+          <span>HackIndia</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══════════════════ MAIN ══════════════════ -->
+    <main class="main-content relative z-10" role="main">
+
+      <!-- ── Hero ─────────────────────────────────── -->
+      <section aria-label="Hero" style="text-align:center;padding:var(--s7) 0 var(--s8)">
+        <div style="font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.25em;color:var(--neon-cyan);opacity:0.7;margin-bottom:var(--s4);text-transform:uppercase">
+          Powered by Team - Cod'Z
+        </div>
+        <h1 style="font-family:var(--font-display);font-size:clamp(1.8rem,5vw,3rem);font-weight:900;color:#fff;letter-spacing:0.04em;margin-bottom:var(--s4);line-height:1.1">
+          Detect Scams.
+          <span style="color:var(--neon-cyan);text-shadow:0 0 30px rgba(0,245,255,0.4)">Shield Yourself.</span>
+        </h1>
+        <p style="font-size:clamp(0.85rem,2.5vw,1rem);color:rgba(232,234,246,0.55);max-width:520px;margin:0 auto;line-height:1.7">
+          Paste any WhatsApp or SMS message. Our AI performs real-time linguistic analysis to generate a Risk Score and explain the scam tactic — before you become a victim.
+        </p>
+      </section>
+
+      <!-- ── Input Validity Rate Metrics Bar ────────────────────── -->
+      <section
+        id="ivr-metrics-bar"
+        class="hidden"
+        aria-label="Input Validity Rate Monitor"
+        style="margin-bottom:var(--s5)"
+      >
+        <div class="glass-card" style="padding:var(--s4) var(--s5);border-color:rgba(0,245,255,0.2)">
+          <div style="display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap">
+
+            <!-- Label -->
+            <div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.18em;
+                        color:var(--neon-cyan);opacity:0.8;white-space:nowrap;text-transform:uppercase">
+              ⚙ Input Validity Rate
+            </div>
+
+            <!-- Bar -->
+            <div style="flex:1;min-width:120px">
+              <div class="confidence-bar-track"
+                   role="progressbar"
+                   aria-label="Input Validity Rate"
+                   aria-valuemin="0"
+                   aria-valuemax="100"
+                   id="ivr-progress-bar"
+                   style="height:6px">
+                <div id="ivr-bar-fill"
+                     class="confidence-bar-fill"
+                     style="width:0%;background:linear-gradient(90deg,#39ff14,#00f5ff);transition:width 0.7s ease">
+                </div>
+              </div>
+            </div>
+
+            <!-- Percentage -->
+            <div id="ivr-pct"
+                 style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;
+                        color:#39ff14;min-width:44px;text-align:right">
+              --%
+            </div>
+
+            <!-- Counters -->
+            <div style="display:flex;gap:var(--s3);flex-wrap:wrap">
+              <span id="ivr-success-count"
+                    style="font-family:var(--font-mono);font-size:0.65rem;
+                           color:rgba(57,255,20,0.8);white-space:nowrap">
+                ✓ 0 OK
+              </span>
+              <span id="ivr-fail-count"
+                    style="font-family:var(--font-mono);font-size:0.65rem;
+                           color:rgba(255,45,85,0.8);white-space:nowrap">
+                ✗ 0 Failed
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Input Card ───────────────────────────── -->
+      <section aria-label="Message Analysis" class="glass-card scan-overlay glow-pulse" style="margin-bottom:var(--s7)">
+        <div class="section-title">📨 Paste Message</div>
+
+        <!-- Source Selector -->
+        <div class="source-tabs" role="group" aria-label="Message source">
+          <button class="source-tab active" data-source="whatsapp" id="tab-whatsapp" aria-pressed="true">
+            <span aria-hidden="true">💬</span> WhatsApp
+          </button>
+          <button class="source-tab" data-source="sms" id="tab-sms" aria-pressed="false">
+            <span aria-hidden="true">📱</span> SMS
+          </button>
+          <button class="source-tab" data-source="unknown" id="tab-other" aria-pressed="false">
+            <span aria-hidden="true">📋</span> Other
+          </button>
+        </div>
+
+        <!-- Textarea -->
+        <label for="message-input" class="sr-only">Paste suspicious message here</label>
+        <textarea
+          id="message-input"
+          class="message-textarea"
+          placeholder="Paste the suspicious WhatsApp or SMS message here...&#10;&#10;Example: &quot;Congratulations! You've won ₹50,000. Click bit.ly/claim to receive your prize immediately!&quot;"
+          maxlength="5000"
+          spellcheck="false"
+          aria-describedby="char-count-label url-preview-panel"
+        ></textarea>
+
+        <!-- Char count -->
+        <div style="text-align:right;font-family:var(--font-mono);font-size:0.65rem;color:rgba(232,234,246,0.3);margin-top:6px">
+          <span id="char-count-label" class="sr-only">Character count:</span>
+          <span id="char-count">0 / 5000</span>
+        </div>
+
+        <!-- URL Preview Panel -->
+        <div id="url-preview-panel" class="hidden" style="margin-top:var(--s4)" aria-live="polite"></div>
+
+        <!-- Sample Buttons -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s4)">
+          <span style="font-family:var(--font-mono);font-size:0.65rem;color:rgba(232,234,246,0.3);align-self:center">Try sample:</span>
+          <button data-sample="scam1" class="source-tab" style="font-size:0.72rem;padding:4px 12px" aria-label="Load scam sample 1 - prize fraud">🎰 Prize Fraud</button>
+          <button data-sample="scam2" class="source-tab" style="font-size:0.72rem;padding:4px 12px" aria-label="Load scam sample 2 - bank phishing">🏦 Bank Phishing</button>
+          <button data-sample="scam3" class="source-tab" style="font-size:0.72rem;padding:4px 12px" aria-label="Load scam sample 3 - job fraud">💼 Job Fraud</button>
+          <button data-sample="clean" class="source-tab" style="font-size:0.72rem;padding:4px 12px" aria-label="Load a clean legitimate message">✅ Legitimate</button>
+        </div>
+
+        <!-- Analyze Button -->
+        <button id="analyze-btn" class="btn-analyze" aria-label="Analyze message for scam indicators">
+          <span id="analyze-spinner" class="spinner hidden" aria-hidden="true"></span>
+          <span aria-hidden="true">🔍</span>
+          <span id="analyze-btn-text">ANALYZE MESSAGE</span>
+        </button>
+        <div style="text-align:center;font-family:var(--font-mono);font-size:0.62rem;color:rgba(232,234,246,0.2);margin-top:8px">
+          Ctrl + Enter to analyze
+        </div>
+      </section>
+
+      <!-- ── Results Section ──────────────────────── -->
+      <section id="results-section" class="hidden" aria-label="Analysis Results" aria-live="polite">
+
+        <!-- Result Card -->
+        <div class="glass-card" style="margin-bottom:var(--s6)">
+          <div class="section-title">📊 Analysis Results</div>
+
+          <div class="result-grid">
+
+            <!-- Left: Risk Gauge -->
+            <div class="risk-gauge-container">
+              <div class="gauge-wrapper" id="gauge-wrapper">
+                <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+                  <!-- Background track (half circle, bottom) -->
+                  <circle class="gauge-bg" cx="100" cy="100" r="80"
+                          stroke-dasharray="251.2 251.2"
+                          stroke-dashoffset="0"
+                          transform="rotate(180 100 100)" />
+                  <!-- Colored arc fill -->
+                  <circle id="gauge-arc" class="gauge-arc-fill"
+                          cx="100" cy="100" r="80"
+                          fill="none"
+                          stroke="rgba(0,245,255,0.3)"
+                          stroke-width="12"
+                          stroke-linecap="round"
+                          stroke-dasharray="251.2"
+                          stroke-dashoffset="251.2"
+                          transform="rotate(180 100 100)" />
+                </svg>
+
+                <div class="gauge-score-center">
+                  <div class="gauge-score-number score-reveal" id="gauge-score-number" aria-label="Risk score">—</div>
+                  <div class="gauge-score-label">RISK SCORE</div>
+                </div>
+              </div>
+
+              <!-- Risk Level Badge -->
+              <div id="gauge-level-badge" class="risk-level-badge" aria-label="Risk level">
+                SCANNING
+              </div>
+
+              <!-- Confidence -->
+              <div style="width:100%;text-align:center">
+                <div style="font-family:var(--font-mono);font-size:0.62rem;color:rgba(232,234,246,0.4);letter-spacing:0.12em;margin-bottom:4px">
+                  CONFIDENCE: <span id="confidence-pct">—</span>
+                </div>
+                <div class="confidence-bar-track" role="progressbar" aria-label="AI confidence level" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                  <div class="confidence-bar-fill" id="confidence-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Details -->
+            <div style="display:flex;flex-direction:column;gap:0">
+
+              <div class="info-row">
+                <div class="info-label">Scam Category</div>
+                <div class="info-value">
+                  <span class="scam-type-chip" id="scam-type-chip">—</span>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <div class="info-label">AI Explanation</div>
+                <div class="info-value">
+                  <div class="educational-box cursor-blink" id="educational-reason" aria-live="polite">
+                    Awaiting analysis…
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <div class="info-label">Red Flags Detected</div>
+                <div class="info-value" id="red-flags-container">—</div>
+              </div>
+
+              <div class="info-row" style="border-bottom:none">
+                <div class="info-label">Inference Node</div>
+                <div class="info-value" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                  <span id="node-badge" style="font-family:var(--font-mono);font-size:0.78rem;color:rgba(232,234,246,0.6)">—</span>
+                  <span style="font-family:var(--font-mono);font-size:0.65rem;color:rgba(232,234,246,0.3)">
+                    ID: <span id="analysis-id">—</span>
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div><!-- /result-grid -->
+
+          <!-- Human Shield Button -->
+          <div style="border-top:1px solid var(--border);padding-top:var(--s5);margin-top:var(--s5);display:flex;align-items:center;gap:var(--s3)">
+            <button id="open-shield-btn" class="btn-analyze"
+                    style="background:linear-gradient(135deg,#ff2d55,#a855f7);box-shadow:0 4px 24px rgba(255,45,85,0.3);max-width:280px;font-size:0.75rem"
+                    aria-label="Open Human Shield educational modal">
+              <span aria-hidden="true">🛡️</span>
+              <span>OPEN HUMAN SHIELD</span>
+            </button>
+            <div style="font-size:0.75rem;color:rgba(232,234,246,0.4)">
+              Learn how this scam works & protect yourself
+            </div>
+          </div>
+        </div>
+
+        <!-- URL Threats Panel -->
+        <div id="url-threats-panel" class="glass-card hidden" style="margin-bottom:var(--s6)"></div>
+
+      </section><!-- /results-section -->
+
+      <!-- ══════════════════ PRIVACY GUARDIAN ══════════════════ -->
+      <section aria-label="Privacy Guardian" class="glass-card mt-8"
+               style="border-color:rgba(57,255,20,0.2);margin-bottom:var(--s7)">
+
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+          <div class="section-title" style="margin-bottom:0">🔒 Privacy Guardian</div>
+          <!-- Alert count badge -->
+          <div id="guardian-badge-count" aria-label="Threat alerts count">0</div>
+          <div class="privacy-hash-pill" style="margin-left:auto">
+            🔐 SHA-256 · End-to-End Private
+          </div>
+        </div>
+
+        <!-- Status bar -->
+        <div class="guardian-status-bar">
+          <div class="guardian-status-dot" id="guardian-status-dot"></div>
+          <div style="flex:1">
+            <div id="guardian-status-text"
+                 style="font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.12em;
+                        color:rgba(232,234,246,0.4)">GUARDIAN PAUSED</div>
+            <div style="font-size:0.7rem;color:rgba(232,234,246,0.3);margin-top:2px">
+              Auto-scans clipboard when you return from WhatsApp, SMS, or any messaging app
+            </div>
+          </div>
+          <button class="guardian-toggle-btn" id="guardian-toggle-btn"
+                  aria-label="Toggle Privacy Guardian">
+            ▶ Enable Guardian
+          </button>
+        </div>
+
+        <!-- Privacy note -->
+        <div style="background:rgba(57,255,20,0.04);border:1px solid rgba(57,255,20,0.15);
+                    border-radius:10px;padding:12px 16px;margin-bottom:20px;
+                    font-size:0.78rem;color:rgba(232,234,246,0.55);line-height:1.6">
+          🔐 <strong style="color:rgba(57,255,20,0.8)">Your messages are never stored.</strong>
+          ShieldZ analyzes messages entirely in your browser using SHA-256 hashing.
+          Only the risk score and threat category are saved — the original text is discarded immediately.
+        </div>
+
+        <!-- ── Connect Your Apps ──────────────────────────────── -->
+        <div style="margin-bottom:24px">
+          <div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.18em;
+                      color:var(--neon-cyan);text-transform:uppercase;margin-bottom:4px">
+            Connect Your Messaging Apps
+          </div>
+          <div style="font-size:0.78rem;color:rgba(232,234,246,0.4);margin-bottom:8px">
+            Enable monitoring for each app. ShieldZ reads your clipboard when you switch back to this tab.
+          </div>
+          <div class="app-cards-grid" id="app-cards-grid"></div>
+        </div>
+
+        <!-- ── Two-column: Alerts + Contacts ─────────────────── -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+          <!-- Alert Feed -->
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.18em;
+                        color:#ff2d55;text-transform:uppercase;margin-bottom:12px">
+              ⚠ Threat Alert Feed
+            </div>
+            <div id="guardian-alert-feed" style="max-height:280px;overflow-y:auto"></div>
+            <button onclick="localStorage.removeItem('sz_alerts'); PrivacyGuardian.init();"
+                    style="margin-top:8px;font-family:var(--font-mono);font-size:0.62rem;
+                           color:rgba(232,234,246,0.3);background:none;border:none;cursor:pointer;
+                           padding:0;text-decoration:underline">
+              Clear alert history
+            </button>
+          </div>
+
+          <!-- Flagged Contacts -->
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.18em;
+                        color:#ffd700;text-transform:uppercase;margin-bottom:12px">
+              🚫 Flagged Contacts
+            </div>
+            <div style="font-size:0.75rem;color:rgba(232,234,246,0.35);margin-bottom:10px;line-height:1.5">
+              Contacts associated with scam messages.
+              Enter a name to flag them manually:
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <input id="contact-name-input" type="text" placeholder="Contact name…"
+                     style="flex:1;background:rgba(10,10,20,0.8);border:1px solid var(--border);
+                            border-radius:8px;color:#e8eaf6;font-family:var(--font-body);
+                            font-size:0.8rem;padding:6px 12px;outline:none"
+                     aria-label="Enter contact name to flag as unsafe" />
+              <button onclick="
+                const n = document.getElementById('contact-name-input').value.trim();
+                if(n) { PrivacyGuardian.markContact(n,'impersonation',75);
+                        document.getElementById('contact-name-input').value='';
+                        PrivacyGuardian._showToast('🚫 Contact flagged as unsafe','#ff2d55'); }"
+                      style="padding:6px 14px;border-radius:8px;border:1px solid rgba(255,45,85,0.4);
+                             background:rgba(255,45,85,0.08);color:#ff6b8a;font-family:var(--font-mono);
+                             font-size:0.68rem;cursor:pointer;white-space:nowrap">
+                + Flag
+              </button>
+            </div>
+            <div id="guardian-contact-list"></div>
+          </div>
+
+        </div><!-- /two-col -->
+      </section><!-- /privacy-guardian -->
+
+      <!-- ── History ───────────────────────────────── -->
+      <section aria-label="Recent Analyses" class="glass-card mt-8">
+        <div class="section-title">🕒 Recent Analyses</div>
+        <div id="history-list" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">📭</span>
+            <div>No analyses yet — paste a message above to get started.</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ── How It Works ──────────────────────────── -->
+      <section aria-label="How ShieldZ Works" class="mt-8" style="padding-bottom:var(--s8)">
+        <div class="section-title">⚙️ How Shield'Z Works</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s4)">
+
+          <div class="glass-card" style="padding:var(--s5)">
+            <div style="font-size:1.8rem;margin-bottom:var(--s3)" aria-hidden="true">🔬</div>
+            <div style="font-family:var(--font-display);font-size:0.75rem;color:var(--neon-cyan);letter-spacing:0.1em;margin-bottom:var(--s2)">LINGUISTIC ANALYSIS</div>
+            <div style="font-size:0.82rem;color:rgba(232,234,246,0.6);line-height:1.6">
+              Cod'Z reads your message and identifies psychological manipulation patterns, urgency cues, and authority impersonation.
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:var(--s5)">
+            <div style="font-size:1.8rem;margin-bottom:var(--s3)" aria-hidden="true">🔗</div>
+            <div style="font-family:var(--font-display);font-size:0.75rem;color:var(--neon-cyan);letter-spacing:0.1em;margin-bottom:var(--s2)">URL BLACKLIST CHECK</div>
+            <div style="font-size:0.82rem;color:rgba(232,234,246,0.6);line-height:1.6">
+              Every link is cross-referenced against Google Safe Browsing, PhishTank, and our local scam domain database in real time.
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:var(--s5)">
+            <div style="font-size:1.8rem;margin-bottom:var(--s3)" aria-hidden="true">📊</div>
+            <div style="font-family:var(--font-display);font-size:0.75rem;color:var(--neon-cyan);letter-spacing:0.1em;margin-bottom:var(--s2)">RISK SCORE ENGINE</div>
+            <div style="font-size:0.82rem;color:rgba(232,234,246,0.6);line-height:1.6">
+              AI score (60%) + URL threats (25%) + keyword patterns (15%) are combined into a single 0–100 composite risk score.
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:var(--s5)">
+            <div style="font-size:1.8rem;margin-bottom:var(--s3)" aria-hidden="true">🛡️</div>
+            <div style="font-family:var(--font-display);font-size:0.75rem;color:var(--neon-cyan);letter-spacing:0.1em;margin-bottom:var(--s2)">HUMAN SHIELD</div>
+            <div style="font-size:0.82rem;color:rgba(232,234,246,0.6);line-height:1.6">
+              For risky messages, a Human Shield modal explains exactly how the scam works and gives you actionable protection steps.
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main><!-- /main -->
+
+    <!-- ══════════════════ FOOTER ══════════════════ -->
+    <footer class="app-footer" role="contentinfo">
+      <div class="footer-text">
+        © 2025 ShieldZ · Built for HackIndia · Protecting India's Digital Citizens
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="footer-badge">
+          <span>🤖</span>
+          <span>Pro Coders</span>
+        </div>
+        <div class="footer-badge">
+          <span>🌐</span>
+          <span>Cod'Z</span>
+        </div>
+        <div class="footer-badge">
+          <span>⚡</span>
+          <span>Fast Detection</span>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /app-shell -->
+
+  <!-- Scripts (load order matters) -->
+  <script src="js/risk_gauge.js"></script>
+  <script src="js/url_highlighter.js"></script>
+  <script src="js/human_shield.js"></script>
+  <script src="js/local_ai.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/privacy_guardian.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
